@@ -11,7 +11,9 @@ function reshapeable(w) {
 }
 
 // Same area as width x height, at 16:9; shrunk (keeping 16:9) if that doesn't fit the area.
-// Keeps the window's centre, then moves it back inside the area if needed.
+// Keeps the window's centre. The new shape mustn't stick out of the area further than the old
+// one did, so a window that was inside stays inside, and one you parked hanging off a screen
+// edge stays there instead of being pulled back.
 function aspectGeometry(g, a) {
     const pixels = g.width * g.height;
     let h = Math.sqrt(pixels * ASPECT_H / ASPECT_W);
@@ -21,8 +23,10 @@ function aspectGeometry(g, a) {
     h = Math.round(h * s);
     let x = Math.round(g.x + (g.width - w) / 2);
     let y = Math.round(g.y + (g.height - h) / 2);
-    x = Math.max(a.x, Math.min(x, a.x + a.width - w));
-    y = Math.max(a.y, Math.min(y, a.y + a.height - h));
+    const left = Math.min(a.x, g.x), right = Math.max(a.x + a.width, g.x + g.width);
+    const top = Math.min(a.y, g.y), bottom = Math.max(a.y + a.height, g.y + g.height);
+    x = Math.max(left, Math.min(x, right - w));
+    y = Math.max(top, Math.min(y, bottom - h));
     return {x: x, y: y, width: w, height: h};
 }
 
